@@ -251,7 +251,11 @@
 
   <script>
     const WHATSAPP_PHONE = "9647740445454";
-    const PAGE_SIZE = 36;
+    const PAGE_SIZE = 36;window.addEventListener("error", (e) => {
+  const el = document.getElementById("countInfo");
+  if (el) el.textContent = "هەڵەی JS: " + e.message + " (دێڕی " + e.lineno + ")";
+});
+    
 
     const pricedSims = [
       { number: "0770-777-0077", network: "Asiacell", price: "$150", tag: "VIP" },
