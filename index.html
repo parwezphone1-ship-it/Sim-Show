@@ -57,7 +57,7 @@
       border-color: var(--fb);
       color: #fff;
     }
-    .social-btn.whatsapp {07740445454
+    .social-btn.whatsapp {
       background: var(--wa);
       border-color: var(--wa);
       color: #08130b;
@@ -249,3 +249,71 @@
     .toast {
       position: fixed;
       bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sim Show — پەروێز فۆن</h1>
+    <p>هەڵەبجەی شەهید • فرۆشتنی ژمارەی تایبەت و VIP</p>
+    <div class="social-links">
+      <a class="social-btn tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/@parwez.phone">تیکتۆک</a>
+      <a class="social-btn facebook" target="_blank" rel="noopener" href="https://www.facebook.com/parwez.phone">فەیسبووک</a>
+      <a class="social-btn whatsapp" target="_blank" rel="noopener" href="https://wa.me/9647740445454">واتسئاپ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-network="all">هەمووی</button>
+        <button class="filter-btn" data-network="Asiacell"><span class="dot asia"></span>ئاسیاسێڵ</button>
+        <button class="filter-btn" data-network="Korek"><span class="dot korek"></span>کۆڕەک</button>
+        <button class="filter-btn" data-network="Zain"><span class="dot zain"></span>زەین</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە یان سعر..." />
+    </div>
+
+    <div id="countInfo" class="count-info"></div>
+    <section id="grid" class="grid"></section>
+    <div id="pagination" class="pagination"></div>
+  </main>
+
+  <footer>
+    <div>Sim Show (پەروێز فۆن) — هەڵەبجەی شەهید</div>
+    <div class="social-links">
+      <a class="social-btn tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/@parwez.phone">TikTok</a>
+      <a class="social-btn facebook" target="_blank" rel="noopener" href="https://www.facebook.com/parwez.phone">Facebook</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">ژمارەکە کۆپی کرا</div>
+
+  <script>
+    const WHATSAPP_PHONE = "9647740445454";
+    const PAGE_SIZE = 36;
+
+    window.addEventListener("error", function (e) {
+      const el = document.getElementById("countInfo");
+      if (el) el.textContent = "هەڵەی JS: " + e.message + " (دێڕی " + e.lineno + ")";
+    });
+
+    const pricedSims = [
+      { number: "0770-777-0077", network: "Asiacell", price: "$150", tag: "VIP" },
+      { number: "0770-153-8086", network: "Asiacell", price: "$450", tag: "VIP" },
+      { number: "0771-971-5051", network: "Asiacell", price: "120,000 د.ع", tag: "تایبەت" },
+      { number: "0750-555-8855", network: "Korek", price: "$95", tag: "VIP" },
+      { number: "0780-888-1188", network: "Zain", price: "$70", tag: "زێڕین" }
+    ];
