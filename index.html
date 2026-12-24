@@ -209,7 +209,22 @@
       return n.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1-$2-$3");
     }
 
-    const sims = [
+    const sims = [    const sims = [
+      ...pricedSims,
+      ...rawAsiacellNumbers.map(num => ({
+        number: formatNum(num),
+        network: "Asiacell",
+        price: "سعر لە واتسئاپ",
+        tag: "تایبەت"
+      })),
+      ...rawKorekNumbers.map(num => ({
+        number: formatNum(num),
+        network: "Korek",
+        price: "سعر لە واتسئاپ",
+        tag: "تایبەت"
+      }))
+    ];
+    
       ...pricedSims,
       ...rawAsiacellNumbers.map(num => ({
         number: formatNum(num),
