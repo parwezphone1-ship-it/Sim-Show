@@ -1,1 +1,180 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sim Show | پەروێز فۆن — ژمارەی تایبەت</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #f5f7fa;
+      --muted: #a4acb9;
+      --accent: #e11d48;
+      --accent-2: #22c55e;
+      --border: #2a2f3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      padding: 28px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #1b1418 0%, var(--bg) 100%);
+    }
+    header h1 { margin: 0 0 6px; font-size: 28px; }
+    header p { margin: 0; color: var(--muted); }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: space-between;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+    input.search {
+      flex: 1;
+      min-width: 210px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+    }
+    .number {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      direction: ltr;
+      text-align: center;
+    }
+    .price { color: var(--muted); font-size: 14px; text-align: center; }
+    .wa-btn {
+      margin-top: auto;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent-2);
+      color: #08130b;
+      font-weight: bold;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sim Show — پەروێز فۆن</h1>
+    <p>هەڵەبجەی شەهید • فرۆشتنی ژمارەی تایبەت و VIP</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-network="all">هەمووی</button>
+        <button class="filter-btn" data-network="Asiacell">ئاسیاسێڵ</button>
+        <button class="filter-btn" data-network="Korek">کۆڕەک</button>
+        <button class="filter-btn" data-network="Zain">زەین</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە..." />
+    </div>
+
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <script>
+    const WHATSAPP_PHONE = "9647740445454";
+    const sims = [
+      { number: "0770-777-0077", network: "Asiacell", price: "داواکاری لە واتسئاپ" },
+      { number: "0771-971-5051", network: "Asiacell", price: "داواکاری لە واتسئاپ" },
+      { number: "0750-555-8855", network: "Korek", price: "داواکاری لە واتسئاپ" },
+      { number: "0780-888-1188", network: "Zain", price: "داواکاری لە واتسئاپ" }
+    ];
+
+    let activeNetwork = "all";
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("searchInput");
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = sims.filter(item => {
+        const matchNet = activeNetwork === "all" || item.network === activeNetwork;
+        const matchSearch = !q || item.number.toLowerCase().includes(q);
+        return matchNet && matchSearch;
+      });
+
+      grid.innerHTML = filtered.map(item => {
+        const msg = encodeURIComponent(`سڵاو Sim Show، دەمەوێت داوای ئەم ژمارەیە بکەم: ${item.number}`);
+        return `
+          <div class="card">
+            <span class="badge">${item.network}</span>
+            <div class="number">${item.number}</div>
+            <div class="price">${item.price}</div>
+            <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${msg}">
+              داواکردن لە واتسئاپ
+            </a>
+          </div>
+        `;
+      }).join("") || "<p>هیچ ژمارەیەک نەدۆزرایەوە.</p>";
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeNetwork = btn.dataset.network;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
 
