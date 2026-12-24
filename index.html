@@ -4,105 +4,179 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sim Show | پەروێز فۆن — ژمارەی تایبەت</title>
-  </style>
-</head>
-<body>
-  <tiktok.com/@asiacell.number.golld>
-    <h1>Sim Show — پەروێز فۆن</h1>
-    <p> فرۆشتنی ژمارەی تایبەت و VIP</p>
-  </header>
-
-  <main class="container">
-    <div class="controls">
-      <div class="filters">
-        <button class="filter-btn active" data-network="all">هەمووی</button>
-        <button class="filter-btn" data-network="Asiacell">ئاسیاسێڵ</button>
-        <button class="filter-btn" data-network="Korek">کۆڕەک</button>
-        <button class="filter-btn" data-network="Zain">زەین</button>
-      </div>
-      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە یان سعر..." />
-    </div>
-
-    <section id="grid" class="grid"></section>
-  </main>
-
-  <div id="toast" class="toast">ژمارەکە کۆپی کرا</div>
-
-  <script>
-    const WHATSAPP_PHONE = "9647740445454";
-
-    // لێرە ژمارە و سعرەکانی خۆت زیاد بکە یان بگۆڕە
-    const sims = [{ number: "0770-023-1983", network: "Asiacell", price: "85000", tag: "VIP" },
-      { number: "0750-135-0992", network: "Korek", price: "10,000 د.ع", tag: "تایبەت" },
-      { number: "0770-153-8086", network: "Asiacell", price: "450", tag: "VIP" },
-      { number: "0770-141-7080", network: "Asiacell", price: "90,000", tag: "VIP" },
-      { number: "0770-141-7174", network: "Asiacell", price: "65,000 د.ع", tag: "تایبەت" },
-      { number: "0750-108-5833", network: "Korek", price: "45000", tag: "تایبەت" },
-      { number: "0780-888-1188", network: "Zain", price: "$70", tag: "زێڕین" }
-    ];
-
-    let activeNetwork = "all";
-    const grid = document.getElementById("grid");
-    const searchInput = document.getElementById("searchInput");
-    const toast = document.getElementById("toast");
-
-    function showToast(text) {
-      toast.textContent = text;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1700);
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #f5f7fa;
+      --muted: #a4acb9;
+      --accent: #e11d48;
+      --price: #facc15;
+      --wa: #22c55e;
+      --fb: #1877f2;
+      --border: #2a2f3b;
     }
-
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = sims.filter(item => {
-        const matchNet = activeNetwork === "all" || item.network === activeNetwork;
-        const matchSearch =
-          !q ||
-          item.number.toLowerCase().includes(q) ||
-          item.price.toLowerCase().includes(q) ||
-          (item.tag && item.tag.toLowerCase().includes(q));
-        return matchNet && matchSearch;
-      });
-
-      grid.innerHTML = filtered.map(item => {
-        const msg = encodeURIComponent(
-          `سڵاو Sim Show، دەمەوێت داوای ئەم ژمارەیە بکەم: ${item.number} | سعر: ${item.price}`
-        );
-        return `
-          <div class="card">
-            <div class="top-row">
-              <span class="badge">${item.network}</span>
-              <span class="tag">${item.tag || ""}</span>
-            </div>
-            <div class="number">${item.number}</div>
-            <div class="price-box">سعر: ${item.price}</div>
-            <div class="actions">
-              <button class="copy-btn" type="button" onclick="copyNum('${item.number}')">کۆپی</button>
-              <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${msg}">
-                داواکردن لە واتسئاپ
-              </a>
-            </div>
-          </div>
-        `;
-      }).join("") || "<p>هیچ ژمارەیەک نەدۆزرایەوە.</p>";
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
     }
-
-    function copyNum(num) {
-      navigator.clipboard?.writeText(num).catch(() => {});
-      showToast(`کۆپی کرا: ${num}`);
+    header {
+      padding: 28px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #1b1418 0%, var(--bg) 100%);
     }
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeNetwork = btn.dataset.network;
-        render();
-      });
-    });
-
-    searchInput.addEventListener("input", render);
-    render();
-  </script>
-</body>
-</html>
+    header h1 { margin: 0 0 6px; font-size: 28px; }
+    header p { margin: 0; color: var(--muted); }
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .social-btn {
+      text-decoration: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #1d222c;
+    }
+    .social-btn.tiktok {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .social-btn.facebook {
+      background: var(--fb);
+      border-color: var(--fb);
+      color: #fff;
+    }
+    .social-btn.whatsapp {
+      background: var(--wa);
+      border-color: var(--wa);
+      color: #08130b;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+    input.search {
+      flex: 1;
+      min-width: 210px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .count-info {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+    }
+    .tag { font-size: 11px; color: var(--muted); }
+    .number {
+      font-size: 23px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      direction: ltr;
+      text-align: center;
+      margin: 2px 0;
+    }
+    .price-box {
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      color: var(--price);
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .copy-btn {
+      background: #232834;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .wa-btn {
+      flex: 1;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--wa);
+      color: #08130b;
+      font-weight: bold;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 16px 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
