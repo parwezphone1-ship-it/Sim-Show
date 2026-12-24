@@ -25,7 +25,7 @@
       line-height: 1.6;
     }
     header {
-      padding: 28px 18px;
+      padding: 26px 16px;
       text-align: center;
       border-bottom: 1px solid var(--border);
       background: linear-gradient(180deg, #1b1418 0%, var(--bg) 100%);
@@ -48,9 +48,6 @@
       border: 1px solid var(--border);
       color: var(--text);
       background: #1d222c;
-    }
-    .social-btn.tiktok {
-      border-color: rgba(255, 255, 255, 0.25);
     }
     .social-btn.facebook {
       background: var(--fb);
@@ -130,12 +127,11 @@
     }
     .tag { font-size: 11px; color: var(--muted); }
     .number {
-      font-size: 23px;
+      font-size: 22px;
       font-weight: bold;
       letter-spacing: 1px;
       direction: ltr;
       text-align: center;
-      margin: 2px 0;
     }
     .price-box {
       background: rgba(250, 204, 21, 0.08);
@@ -160,7 +156,6 @@
       border-radius: 8px;
       cursor: pointer;
       font-size: 13px;
-      white-space: nowrap;
     }
     .wa-btn {
       flex: 1;
@@ -174,9 +169,97 @@
       border-radius: 8px;
       font-size: 14px;
     }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     footer {
       border-top: 1px solid var(--border);
       padding: 20px 16px 36px;
       text-align: center;
       color: var(--muted);
       font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sim Show — پەروێز فۆن</h1>
+    <p>هەڵەبجەی شەهید • فرۆشتنی ژمارەی تایبەت و VIP</p>
+    <div class="social-links">
+      <a class="social-btn tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/@parwez.phone">تیکتۆک</a>
+      <a class="social-btn facebook" target="_blank" rel="noopener" href="https://www.facebook.com/parwez.phone">فەیسبووک</a>
+      <a class="social-btn whatsapp" target="_blank" rel="noopener" href="https://wa.me/9647740445454">واتسئاپ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-network="all">هەمووی</button>
+        <button class="filter-btn" data-network="Asiacell">ئاسیاسێڵ</button>
+        <button class="filter-btn" data-network="Korek">کۆڕەک</button>
+        <button class="filter-btn" data-network="Zain">زەین</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە یان سعر..." />
+    </div>
+
+    <div id="countInfo" class="count-info"></div>
+    <section id="grid" class="grid"></section>
+    <div id="pagination" class="pagination"></div>
+  </main>
+
+  <footer>
+    <div>Sim Show (پەروێز فۆن) — هەڵەبجەی شەهید</div>
+    <div class="social-links">
+      <a class="social-btn tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/@parwez.phone">TikTok</a>
+      <a class="social-btn facebook" target="_blank" rel="noopener" href="https://www.facebook.com/parwez.phone">Facebook</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">ژمارەکە کۆپی کرا</div>
+
+  <script>
+    const WHATSAPP_PHONE = "9647740445454";
+    const PAGE_SIZE = 36;
+
+    const pricedSims = [
+      { number: "0770-777-0077", network: "Asiacell", price: "$150", tag: "VIP" },
+      { number: "0770-153-8086", network: "Asiacell", price: "$450", tag: "VIP" },
+      { number: "0771-971-5051", network: "Asiacell", price: "120,000 د.ع", tag: "تایبەت" },
+      { number: "0750-555-8855", network: "Korek", price: "$95", tag: "VIP" },
+      { number: "0780-888-1188", network: "Zain", price: "$70", tag: "زێڕین" }
+    ];
+
+    const rawAsiacellNumbers = [
+      "07700231983","07701417080","07701417170","07701417174","07777003011","07777003013","07777003031","07777003130","07777003132","07777003233","07777003435","07777010050","07777010506","07777014080","07777038393","07777084142","07777949394","07700024349","07700042989","07700084147","07700093138","07700104450","07700108200","07700470058","07700470073","07700470140","07700470160","07700470240","07700476444","07700476999","07700480093","07700500730","07700500740","07700509850","07700541400","07700996003","07701068790","07701069044","07701079147","07701085899","07701088771","07701284876","07701285839","07701286807","07701286823","07701295936","07701297958","07701297986","07701298906","07701381430","07701382190","07701400870","07701403253","07701403459","07701718441","077
