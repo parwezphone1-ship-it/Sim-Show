@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sim Show | پەروێز فۆن — ژمارەی تایبەت</title>
+  <title>Sim Show | سیم شۆو — ژمارەی تایبەت</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -11,7 +11,8 @@
       --text: #f5f7fa;
       --muted: #a4acb9;
       --accent: #e11d48;
-      --accent-2: #22c55e;
+      --price: #facc15;
+      --wa: #22c55e;
       --border: #2a2f3b;
     }
     * { box-sizing: border-box; }
@@ -30,7 +31,7 @@
     }
     header h1 { margin: 0 0 6px; font-size: 28px; }
     header p { margin: 0; color: var(--muted); }
-    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -65,7 +66,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 14px;
     }
     .card {
@@ -77,8 +78,13 @@
       flex-direction: column;
       gap: 10px;
     }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .badge {
-      align-self: flex-start;
       font-size: 12px;
       padding: 3px 9px;
       border-radius: 999px;
@@ -86,25 +92,71 @@
       color: #fda4af;
       border: 1px solid rgba(225, 29, 72, 0.4);
     }
+    .tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
     .number {
-      font-size: 22px;
+      font-size: 23px;
       font-weight: bold;
       letter-spacing: 1px;
       direction: ltr;
       text-align: center;
+      margin: 2px 0;
     }
-    .price { color: var(--muted); font-size: 14px; text-align: center; }
-    .wa-btn {
+    .price-box {
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      color: var(--price);
+      font-size: 17px;
+      font-weight: bold;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .actions {
       margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .copy-btn {
+      background: #232834;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .wa-btn {
+      flex: 1;
       display: block;
       text-align: center;
       text-decoration: none;
-      background: var(--accent-2);
+      background: var(--wa);
       color: #08130b;
       font-weight: bold;
       padding: 10px;
       border-radius: 8px;
+      font-size: 14px;
     }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -121,46 +173,74 @@
         <button class="filter-btn" data-network="Korek">کۆڕەک</button>
         <button class="filter-btn" data-network="Zain">زەین</button>
       </div>
-      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە..." />
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بەپێی ژمارە یان سعر..." />
     </div>
 
     <section id="grid" class="grid"></section>
   </main>
 
+  <div id="toast" class="toast">ژمارەکە کۆپی کرا</div>
+
   <script>
     const WHATSAPP_PHONE = "9647740445454";
+
+    // لێرە ژمارە و سعرەکانی خۆت زیاد بکە یان بگۆڕە
     const sims = [
-      { number: "0770-777-0077", network: "Asiacell", price: "داواکاری لە واتسئاپ" },
-      { number: "0771-971-5051", network: "Asiacell", price: "داواکاری لە واتسئاپ" },
-      { number: "0750-555-8855", network: "Korek", price: "داواکاری لە واتسئاپ" },
-      { number: "0780-888-1188", network: "Zain", price: "داواکاری لە واتسئاپ" }
+      { number: "0770-777-0077", network: "Asiacell", price: "$150", tag: "VIP" },
+      { number: "0771-971-5051", network: "Asiacell", price: "120,000 د.ع", tag: "تایبەت" },
+      { number: "0750-555-8855", network: "Korek", price: "$95", tag: "VIP" },
+      { number: "0780-888-1188", network: "Zain", price: "$70", tag: "زێڕین" }
     ];
 
     let activeNetwork = "all";
     const grid = document.getElementById("grid");
     const searchInput = document.getElementById("searchInput");
+    const toast = document.getElementById("toast");
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1700);
+    }
 
     function render() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = sims.filter(item => {
         const matchNet = activeNetwork === "all" || item.network === activeNetwork;
-        const matchSearch = !q || item.number.toLowerCase().includes(q);
+        const matchSearch =
+          !q ||
+          item.number.toLowerCase().includes(q) ||
+          item.price.toLowerCase().includes(q) ||
+          (item.tag && item.tag.toLowerCase().includes(q));
         return matchNet && matchSearch;
       });
 
       grid.innerHTML = filtered.map(item => {
-        const msg = encodeURIComponent(`سڵاو Sim Show، دەمەوێت داوای ئەم ژمارەیە بکەم: ${item.number}`);
+        const msg = encodeURIComponent(
+          `سڵاو Sim Show، دەمەوێت داوای ئەم ژمارەیە بکەم: ${item.number} | سعر: ${item.price}`
+        );
         return `
           <div class="card">
-            <span class="badge">${item.network}</span>
+            <div class="top-row">
+              <span class="badge">${item.network}</span>
+              <span class="tag">${item.tag || ""}</span>
+            </div>
             <div class="number">${item.number}</div>
-            <div class="price">${item.price}</div>
-            <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${msg}">
-              داواکردن لە واتسئاپ
-            </a>
+            <div class="price-box">سعر: ${item.price}</div>
+            <div class="actions">
+              <button class="copy-btn" type="button" onclick="copyNum('${item.number}')">کۆپی</button>
+              <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${msg}">
+                داواکردن لە واتسئاپ
+              </a>
+            </div>
           </div>
         `;
       }).join("") || "<p>هیچ ژمارەیەک نەدۆزرایەوە.</p>";
+    }
+
+    function copyNum(num) {
+      navigator.clipboard?.writeText(num).catch(() => {});
+      showToast(`کۆپی کرا: ${num}`);
     }
 
     document.querySelectorAll(".filter-btn").forEach(btn => {
