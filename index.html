@@ -301,21 +301,21 @@
 
   <div id="toast" class="toast">ژمارەکە کۆپی کرا</div>
 
-    <script>
+      <script>
     const WHATSAPP_PHONE = "9647740445454";
-    
-      const sims = [
-  { number: "0770-777-0077", network: "Asiacell", price: "$150", tag: "VIP" },
-  { number: "0770-153-8086", network: "Asiacell", price: "$450", tag: "VIP" },
-  { number: "0771-971-5051", network: "Asiacell", price: "120,000 د.ع", tag: "تایبەت" },
-  { number: "0750-555-8855", network: "Korek", price: "$95", tag: "VIP" },
-  { number: "0780-888-1188", network: "Zain", price: "$70", tag: "زێڕین" }
-];
+    const pricedSims = [
+      { number: "0770-777-0077", network: "Asiacell", price: "سعر: $150", tag: "VIP" },
+      { number: "0770-153-8086", network: "Asiacell", price: "سعر: $450", tag: "VIP" },
+      { number: "0771-971-5051", network: "Asiacell", price: "سعر: 120,000 د.ع", tag: "تایبەت" },
+      { number: "0750-555-8855", network: "Korek", price: "سعر: $95", tag: "VIP" },
+      { number: "0780-888-1188", network: "Zain", price: "سعر: $70 (زەین)", tag: "زێڕین" }
+    ];
     const grid = document.getElementById("grid");
     const countInfo = document.getElementById("countInfo");
     const toast = document.getElementById("toast");
 
     function showToast(t) {
+      if (!toast) return;
       toast.textContent = t;
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 1600);
@@ -329,7 +329,8 @@
       return k === "asiacell" ? "net-asiacell" : k === "korek" ? "net-korek" : k === "zain" ? "net-zain" : "";
     }
     function render(list) {
-      countInfo.textContent = "کۆی ژمارەکان: " + list.length;
+      if (countInfo) countInfo.textContent = "کۆی ژمارەکان: " + list.length;
+      if (!grid) return;
       grid.innerHTML = list.map(item => {
         const msg = encodeURIComponent(`سڵاو Sim Show، داوای ئەم ژمارەیە دەکەم: ${item.number} | ${item.price}`);
         return `<div class="card"><div class="top-row"><span class="badge ${netCls(item.network)}">${item.network}</span><span class="tag">${item.tag || ""}</span></div><div class="number">${item.number}</div><div class="price-box">${item.price}</div><div class="actions"><button class="copy-btn" type="button" onclick="copyNum('${item.number}')">کۆپی</button><a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_PHONE}?text=${msg}">داواکردن لە واتسئاپ</a></div></div>`;
@@ -338,7 +339,7 @@
     let activeNet = "all";
     const searchInput = document.getElementById("searchInput");
     function applyFilter() {
-      const q = searchInput.value.trim().toLowerCase().replace(/-/g, "");
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase().replace(/-/g, "");
       render(pricedSims.filter(x => (activeNet === "all" || x.network === activeNet) && (!q || x.number.replace(/-/g, "").includes(q) || x.price.toLowerCase().includes(q))));
     }
     document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -347,7 +348,7 @@
       activeNet = btn.dataset.network;
       applyFilter();
     }));
-    searchInput.addEventListener("input", applyFilter);
+    if (searchInput) searchInput.addEventListener("input", applyFilter);
     render(pricedSims);
   </script>
 </body>
